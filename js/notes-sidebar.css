@@ -78,6 +78,12 @@
     border-color: #4CAF50;
 }
 
+.notes-textarea:disabled {
+    background: #111;
+    color: #666;
+    cursor: not-allowed;
+}
+
 .notes-button-container {
     display: flex;
     gap: 10px;
