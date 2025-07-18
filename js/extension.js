@@ -434,8 +434,21 @@ class NotesSidebar {
     }
 
     async createNewNote() {
-        const noteName = prompt('Enter note name:');
-        if (!noteName) return;
+        let noteName;
+
+        // Keep asking for a name until user cancels or enters a unique name
+        while (true) {
+            noteName = prompt('Enter note name:');
+            if (!noteName) return; // User cancelled
+
+            // Check if note name already exists
+            if (this.notes.includes(noteName)) {
+                alert('A note with this name already exists!');
+                continue; // Ask again
+            }
+
+            break; // Valid unique name
+        }
 
         try {
             const response = await fetch(`/notes_sidebar/note/${encodeURIComponent(noteName)}`, {
