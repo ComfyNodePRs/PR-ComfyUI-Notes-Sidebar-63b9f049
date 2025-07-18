@@ -108,6 +108,17 @@
     opacity: 0.8;
 }
 
+.notes-btn:disabled {
+    background: #333 !important;
+    color: #666 !important;
+    cursor: not-allowed !important;
+    opacity: 0.5;
+}
+
+.notes-btn:disabled:hover {
+    opacity: 0.5 !important;
+}
+
 .notes-btn.delete {
     background: #ff4444;
 }

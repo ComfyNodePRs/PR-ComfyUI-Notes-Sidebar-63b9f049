@@ -105,6 +105,9 @@ class NotesSidebar {
         this.tabsContainer = null;
         this.contentArea = null;
         this.textArea = null;
+        this.saveBtn = null;
+        this.renameBtn = null;
+        this.deleteBtn = null;
         this.isInitialized = false;
         this.sidebarElement = null;
 
@@ -126,6 +129,11 @@ class NotesSidebar {
         if (updates.activeNote || updates.noteContent) {
             this.updateTextArea();
             this.updateTextAreaState();
+        }
+
+        // Update button states if active note or unsaved changes changed
+        if (updates.activeNote || updates.unsavedChanges) {
+            this.updateButtonState();
         }
     }
 
@@ -161,6 +169,20 @@ class NotesSidebar {
             : 'Select a note to start editing...';
     }
 
+    updateButtonState() {
+        if (!this.saveBtn || !this.renameBtn || !this.deleteBtn) return;
+
+        const hasActiveNote = !!this.activeNote;
+        const hasUnsavedChanges = hasActiveNote && this.unsavedChanges.get(this.activeNote);
+
+        // Save button: enabled only when there's an active note AND unsaved changes
+        this.saveBtn.disabled = !hasActiveNote || !hasUnsavedChanges;
+        
+        // Rename and delete buttons: enabled only when there's an active note
+        this.renameBtn.disabled = !hasActiveNote;
+        this.deleteBtn.disabled = !hasActiveNote;
+    }
+
     async init() {
         await this.loadNotes();
     }
@@ -194,6 +216,12 @@ class NotesSidebar {
 
         // Load notes after creating UI
         await this.loadNotes();
+        
+        // Ensure UI reflects the current state after initialization
+        this.renderTabs();
+        this.updateTextArea();
+        this.updateTextAreaState();
+        this.updateButtonState();
     }
 
     createTabsContainer(parent) {
@@ -233,30 +261,33 @@ class NotesSidebar {
         const rightButtonContainer = document.createElement('div');
         rightButtonContainer.className = 'notes-button-group';
 
-        const deleteBtn = document.createElement('button');
-        deleteBtn.textContent = 'delete';
-        deleteBtn.className = 'notes-btn delete';
-        deleteBtn.onclick = () => this.deleteActiveNote();
+        this.deleteBtn = document.createElement('button');
+        this.deleteBtn.textContent = 'delete';
+        this.deleteBtn.className = 'notes-btn delete';
+        this.deleteBtn.onclick = () => this.deleteActiveNote();
+        this.deleteBtn.disabled = true;
 
-        const renameBtn = document.createElement('button');
-        renameBtn.textContent = 'rename';
-        renameBtn.className = 'notes-btn rename';
-        renameBtn.onclick = () => this.renameActiveNote();
+        this.renameBtn = document.createElement('button');
+        this.renameBtn.textContent = 'rename';
+        this.renameBtn.className = 'notes-btn rename';
+        this.renameBtn.onclick = () => this.renameActiveNote();
+        this.renameBtn.disabled = true;
 
-        const saveBtn = document.createElement('button');
-        saveBtn.textContent = 'save';
-        saveBtn.className = 'notes-btn save';
-        saveBtn.onclick = () => this.saveActiveNote();
+        this.saveBtn = document.createElement('button');
+        this.saveBtn.textContent = 'save';
+        this.saveBtn.className = 'notes-btn save';
+        this.saveBtn.onclick = () => this.saveActiveNote();
+        this.saveBtn.disabled = true;
 
         const refreshBtn = document.createElement('button');
         refreshBtn.textContent = 'refresh';
         refreshBtn.className = 'notes-btn refresh';
         refreshBtn.onclick = () => this.refreshNotes();
 
-        leftButtonContainer.appendChild(saveBtn);
-        leftButtonContainer.appendChild(renameBtn);
+        leftButtonContainer.appendChild(this.saveBtn);
+        leftButtonContainer.appendChild(this.renameBtn);
         rightButtonContainer.appendChild(refreshBtn);
-        rightButtonContainer.appendChild(deleteBtn);
+        rightButtonContainer.appendChild(this.deleteBtn);
 
         buttonContainer.appendChild(leftButtonContainer);
         buttonContainer.appendChild(rightButtonContainer);
