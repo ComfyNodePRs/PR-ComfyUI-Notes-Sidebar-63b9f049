@@ -226,25 +226,31 @@ class NotesSidebar {
     }
 
     createTabsContainer(parent) {
+        const tabsWrapper = document.createElement('div');
+        tabsWrapper.className = 'notes-tabs-wrapper';
+
+        // Left side: tabs container for + button and note tabs
         this.tabsContainer = document.createElement('div');
         this.tabsContainer.className = 'notes-tabs-container';
 
+        const newTabBtn = document.createElement('button');
+        newTabBtn.innerHTML = '<i class="pi pi-plus"></i>';
+        newTabBtn.title = 'New Note';
+        newTabBtn.className = 'notes-new-tab-btn';
+        newTabBtn.onclick = () => this.createNewNote();
+
+        this.tabsContainer.appendChild(newTabBtn);
+
+        // Right side: refresh button
         const refreshBtn = document.createElement('button');
         refreshBtn.innerHTML = '<i class="pi pi-refresh"></i>';
         refreshBtn.className = 'notes-btn refresh';
         refreshBtn.title = 'Refresh';
         refreshBtn.onclick = () => this.refreshNotes();
 
-        const newTabBtn = document.createElement('button');
-        newTabBtn.innerHTML = '<i class="pi pi-plus"></i>';
-        // newTabBtn.textContent = '+';
-        newTabBtn.title = 'New Note';
-        newTabBtn.className = 'notes-new-tab-btn';
-        newTabBtn.onclick = () => this.createNewNote();
-
-        this.tabsContainer.appendChild(refreshBtn);
-        this.tabsContainer.appendChild(newTabBtn);
-        parent.appendChild(this.tabsContainer);
+        tabsWrapper.appendChild(this.tabsContainer);
+        tabsWrapper.appendChild(refreshBtn);
+        parent.appendChild(tabsWrapper);
     }
 
     createNoteButtonContainer(parent) {
@@ -406,9 +412,7 @@ class NotesSidebar {
         if (!confirm(`Are you sure you want to delete "${this.activeNote}"?`)) return;
 
         try {
-            const response = await fetch(`/notes_sidebar/note/${encodeURIComponent(this.activeNote)}`, {
-                method: 'DELETE'
-            });
+            const response = await fetch(`/notes_sidebar/note/${encodeURIComponent(this.activeNote)}`, { method: 'DELETE' });
 
             if (response.ok) {
                 // Clean up tracking for deleted note
