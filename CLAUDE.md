@@ -35,10 +35,16 @@ This is a ComfyUI extension that adds a server-side notes sidebar for managing m
 ## API Endpoints
 
 The extension exposes these REST endpoints:
+
+### Notes Management
 - `GET /notes_sidebar/list` - List all notes
 - `GET /notes_sidebar/note/{note_name}` - Get specific note content
 - `POST /notes_sidebar/note/{note_name}` - Save/create note
 - `DELETE /notes_sidebar/note/{note_name}` - Delete note
+
+### LoRA Integration
+- `GET /notes_sidebar/loras` - List all available LoRA files
+- `GET /notes_sidebar/loras_with_metadata` - List LoRAs with associated metadata from `.txt` files
 
 ## Development Notes
 
@@ -56,10 +62,11 @@ The extension exposes these REST endpoints:
 - Active note tracking with tab highlighting
 - Content persistence across sidebar open/close cycles
 - Real-time tab rendering on note operations
-- Button layout: Save/Rename on left, Refresh/Delete on right
+- Button layout: Save/Rename/LoRA submenu on left, Refresh/Delete on right
 - **Unsaved Changes Tracking**: Visual indicators (*) for modified notes
 - **Content Preservation**: Tab switching preserves unsaved content
 - **Change Detection**: Automatic tracking of modifications vs saved state
+- **LoRA Integration**: Submenu with three formatting options for appending LoRA lists
 
 ### Unsaved Changes Behavior
 - Notes with modifications show asterisk (*) in tab name
@@ -74,6 +81,7 @@ The extension exposes these REST endpoints:
 - **API Design**: RESTful endpoints with JSON responses and consistent error handling
 - **UI Updates**: Event-driven architecture prevents manual DOM manipulation
 - **Extension Integration**: Follows ComfyUI's extension patterns (NODE_CLASS_MAPPINGS, registerExtension)
+- **ComfyUI Integration**: Leverages `folder_paths` module for LoRA discovery and metadata loading
 
 ## Development Commands
 
@@ -88,6 +96,8 @@ No automated tests defined. Manual testing workflow:
 2. Verify sidebar tab appears with "Notes" label and book icon
 3. Test CRUD operations: create, edit, save, rename, delete notes
 4. Verify tab switching and content persistence
+5. Test LoRA integration: verify submenu appears on click with three format options
+6. Verify unsaved changes tracking with asterisk (*) indicators
 
 ### Development Workflow
 1. Modify Python code in `__init__.py` for backend changes

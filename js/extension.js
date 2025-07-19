@@ -173,7 +173,7 @@ class NotesSidebar {
     }
 
     updateButtonState() {
-        if (!this.saveBtn || !this.renameBtn || !this.deleteBtn || !this.appendLorasBtn || !this.appendLorasTagsBtn || !this.appendLorasMetaBtn) return;
+        if (!this.saveBtn || !this.renameBtn || !this.deleteBtn || !this.appendLorasBtn) return;
 
         const hasActiveNote = !!this.activeNote;
         const hasUnsavedChanges = hasActiveNote && this.unsavedChanges.get(this.activeNote);
@@ -185,8 +185,6 @@ class NotesSidebar {
         this.renameBtn.disabled = !hasActiveNote;
         this.deleteBtn.disabled = !hasActiveNote;
         this.appendLorasBtn.disabled = !hasActiveNote;
-        this.appendLorasTagsBtn.disabled = !hasActiveNote;
-        this.appendLorasMetaBtn.disabled = !hasActiveNote;
     }
 
     async init() {
@@ -290,32 +288,48 @@ class NotesSidebar {
         this.deleteBtn.onclick = () => this.deleteActiveNote();
         this.deleteBtn.disabled = true;
 
+        // LoRA submenu container
+        this.loraMenuContainer = document.createElement('div');
+        this.loraMenuContainer.className = 'notes-submenu-container';
+
         this.appendLorasBtn = document.createElement('button');
         this.appendLorasBtn.innerHTML = '<i class="pi pi-plus-circle"></i>';
         this.appendLorasBtn.className = 'notes-btn append-loras';
-        this.appendLorasBtn.title = 'Append LoRAs List';
-        this.appendLorasBtn.onclick = () => this.appendLorasList();
+        this.appendLorasBtn.title = 'Append';
+        this.appendLorasBtn.onclick = () => this.toggleLoraMenu();
         this.appendLorasBtn.disabled = true;
 
-        this.appendLorasTagsBtn = document.createElement('button');
-        this.appendLorasTagsBtn.innerHTML = '<i class="pi pi-tags"></i>';
-        this.appendLorasTagsBtn.className = 'notes-btn append-loras-tags';
-        this.appendLorasTagsBtn.title = 'Append LoRAs as Tags';
-        this.appendLorasTagsBtn.onclick = () => this.appendLorasTags();
-        this.appendLorasTagsBtn.disabled = true;
+        // Create submenu
+        this.loraSubmenu = document.createElement('div');
+        this.loraSubmenu.className = 'notes-submenu';
+        this.loraSubmenu.style.display = 'none';
 
-        this.appendLorasMetaBtn = document.createElement('button');
-        this.appendLorasMetaBtn.innerHTML = '<i class="pi pi-info-circle"></i>';
-        this.appendLorasMetaBtn.className = 'notes-btn append-loras-meta';
-        this.appendLorasMetaBtn.title = 'Append LoRAs with Metadata';
-        this.appendLorasMetaBtn.onclick = () => this.appendLorasWithMetadata();
-        this.appendLorasMetaBtn.disabled = true;
+        // Create submenu items
+        const rawOption = document.createElement('div');
+        rawOption.className = 'notes-submenu-item';
+        rawOption.textContent = 'Append raw LoRA filenames list';
+        rawOption.onclick = () => this.selectLoraOption('raw');
+
+        const tagOption = document.createElement('div');
+        tagOption.className = 'notes-submenu-item';
+        tagOption.textContent = "Append LoRAs in '<lora:name>' format";
+        tagOption.onclick = () => this.selectLoraOption('tag');
+
+        const metaOption = document.createElement('div');
+        metaOption.className = 'notes-submenu-item';
+        metaOption.textContent = "Append LoRAs in '<lora:name>, metadata' format";
+        metaOption.onclick = () => this.selectLoraOption('meta');
+
+        this.loraSubmenu.appendChild(rawOption);
+        this.loraSubmenu.appendChild(tagOption);
+        this.loraSubmenu.appendChild(metaOption);
+
+        this.loraMenuContainer.appendChild(this.appendLorasBtn);
+        this.loraMenuContainer.appendChild(this.loraSubmenu);
 
         leftButtonContainer.appendChild(this.saveBtn);
         leftButtonContainer.appendChild(this.renameBtn);
-        leftButtonContainer.appendChild(this.appendLorasBtn);
-        leftButtonContainer.appendChild(this.appendLorasTagsBtn);
-        leftButtonContainer.appendChild(this.appendLorasMetaBtn);
+        leftButtonContainer.appendChild(this.loraMenuContainer);
         rightButtonContainer.appendChild(this.deleteBtn);
 
         buttonContainer.appendChild(leftButtonContainer);
@@ -577,6 +591,41 @@ class NotesSidebar {
         // Check if content has changed from saved version
         const hasUnsavedChanges = currentContent !== savedContent;
         this.store.setUnsavedChanges(this.activeNote, hasUnsavedChanges);
+    }
+
+    toggleLoraMenu() {
+        if (this.loraSubmenu.style.display === 'none') {
+            this.loraSubmenu.style.display = 'block';
+            // Add click listener to close menu when clicking outside
+            document.addEventListener('click', this.closeLoraMenuHandler);
+        } else {
+            this.loraSubmenu.style.display = 'none';
+            document.removeEventListener('click', this.closeLoraMenuHandler);
+        }
+    }
+
+    closeLoraMenuHandler = (event) => {
+        if (!this.loraMenuContainer.contains(event.target)) {
+            this.loraSubmenu.style.display = 'none';
+            document.removeEventListener('click', this.closeLoraMenuHandler);
+        }
+    }
+
+    selectLoraOption(type) {
+        this.loraSubmenu.style.display = 'none';
+        document.removeEventListener('click', this.closeLoraMenuHandler);
+
+        switch(type) {
+            case 'raw':
+                this.appendLorasList();
+                break;
+            case 'tag':
+                this.appendLorasTags();
+                break;
+            case 'meta':
+                this.appendLorasWithMetadata();
+                break;
+        }
     }
 
     async appendLorasList() {
