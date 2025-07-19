@@ -15,9 +15,12 @@ This is a ComfyUI extension that adds a server-side notes sidebar for managing m
 - **File Storage**: Notes stored as `.md` files in the `notes/` directory
 
 ### Frontend (JavaScript)
-- **Extension Module**: `js/extension.js` - ComfyUI extension integration
-- **NotesStore Class**: Event-driven state management using EventTarget pattern
-- **NotesSidebar Class**: Main UI component managing tabs, content area, and user interactions
+- **Extension Module**: `js/extension.js` - Main ComfyUI extension integration and UI orchestration
+- **State Management**: `js/stores/NotesStore.js` - Event-driven state management using EventTarget pattern
+- **Components**: 
+  - `js/components/AppendMenu.js` - Append functionality (currently LoRA integration) with submenu UI
+- **API Layer**: `js/api/notesApi.js` - Centralized API calls with consistent error handling
+- **Utilities**: `js/utils/validation.js` - Filename validation helpers
 - **Styling**: `js/notes-sidebar.css` - Complete UI styling for dark theme integration
 
 ### Key Components
@@ -66,7 +69,7 @@ The extension exposes these REST endpoints:
 - **Unsaved Changes Tracking**: Visual indicators (*) for modified notes
 - **Content Preservation**: Tab switching preserves unsaved content
 - **Change Detection**: Automatic tracking of modifications vs saved state
-- **LoRA Integration**: Submenu with three formatting options for appending LoRA lists
+- **Append Integration**: Submenu with three formatting options for appending LoRA lists (extensible for other content types)
 
 ### Unsaved Changes Behavior
 - Notes with modifications show asterisk (*) in tab name
@@ -106,8 +109,32 @@ No automated tests defined. Manual testing workflow:
 4. **Python changes**: Restart ComfyUI completely to reload the extension
 5. **JavaScript/CSS changes**: Browser refresh is sufficient
 
+### Common Development Tasks
+- **Adding new API endpoints**: Add route handlers in `__init__.py` and corresponding methods in `js/api/notesApi.js`
+- **Modifying note storage**: Update `NotesManager` class methods in `__init__.py`
+- **UI state changes**: Modify `NotesStore` class in `js/stores/NotesStore.js`
+- **Append functionality changes**: Update `js/components/AppendMenu.js` and related backend endpoints
+- **Adding new components**: Create new files in `js/components/` and import them in `extension.js`
+- **API changes**: Update `js/api/notesApi.js` static methods and error handling
+
 ### File Structure
 - `notes/` - Storage directory for markdown notes (auto-created)
 - `js/` - Frontend assets loaded by ComfyUI
+  - `extension.js` - Main extension entry point (~450 lines)
+  - `stores/NotesStore.js` - State management (~80 lines)  
+  - `components/AppendMenu.js` - Append functionality (~170 lines)
+  - `api/notesApi.js` - API service layer (~90 lines)
+  - `utils/validation.js` - Validation utilities (~10 lines)
+  - `notes-sidebar.css` - UI styling
 - `__init__.py` - Main extension code
 - `pyproject.toml` - Project metadata
+
+### Important Development Considerations
+- **Filename validation**: Use `isValidFilename()` from `js/utils/validation.js` to validate user input
+- **URL encoding**: Note names are URL-encoded in API calls for safe handling
+- **Event-driven architecture**: UI updates are triggered by state changes through EventTarget pattern in `NotesStore`
+- **Modular architecture**: Components are separated by concern (state, UI, API, utilities)
+- **API centralization**: All fetch calls are centralized in `js/api/notesApi.js` with consistent error handling
+- **ComfyUI integration**: Uses `folder_paths.get_filename_list("loras")` for LoRA discovery
+- **Error handling**: All API endpoints include try/catch with JSON error responses
+- **Import structure**: ES6 modules with clear dependency relationships
