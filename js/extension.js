@@ -209,6 +209,7 @@ class NotesSidebar {
         this.sidebarElement.className = 'notes-sidebar';
 
         this.createTabsContainer(this.sidebarElement);
+        this.createNoteButtonContainer(this.sidebarElement);
         this.createContentArea(this.sidebarElement);
 
         el.appendChild(this.sidebarElement);
@@ -228,14 +229,63 @@ class NotesSidebar {
         this.tabsContainer = document.createElement('div');
         this.tabsContainer.className = 'notes-tabs-container';
 
+        const refreshBtn = document.createElement('button');
+        refreshBtn.innerHTML = '<i class="pi pi-refresh"></i>';
+        refreshBtn.className = 'notes-btn refresh';
+        refreshBtn.title = 'Refresh';
+        refreshBtn.onclick = () => this.refreshNotes();
+
         const newTabBtn = document.createElement('button');
-        newTabBtn.textContent = '+';
+        newTabBtn.innerHTML = '<i class="pi pi-plus"></i>';
+        // newTabBtn.textContent = '+';
         newTabBtn.title = 'New Note';
         newTabBtn.className = 'notes-new-tab-btn';
         newTabBtn.onclick = () => this.createNewNote();
 
+        this.tabsContainer.appendChild(refreshBtn);
         this.tabsContainer.appendChild(newTabBtn);
         parent.appendChild(this.tabsContainer);
+    }
+
+    createNoteButtonContainer(parent) {
+        const buttonContainer = document.createElement('div');
+        buttonContainer.className = 'notes-button-container';
+
+        const leftButtonContainer = document.createElement('div');
+        leftButtonContainer.className = 'notes-button-group';
+
+        const rightButtonContainer = document.createElement('div');
+        rightButtonContainer.className = 'notes-button-group';
+
+        this.saveBtn = document.createElement('button');
+        this.saveBtn.innerHTML = '<i class="pi pi-save"></i>';
+        this.saveBtn.className = 'notes-btn save';
+        this.saveBtn.title = 'Save';
+        this.saveBtn.onclick = () => this.saveActiveNote();
+        this.saveBtn.disabled = true;
+
+        this.renameBtn = document.createElement('button');
+        this.renameBtn.innerHTML = '<i class="pi pi-file-edit"></i>';
+        this.renameBtn.className = 'notes-btn rename';
+        this.renameBtn.title = 'Rename';
+        this.renameBtn.onclick = () => this.renameActiveNote();
+        this.renameBtn.disabled = true;
+
+        this.deleteBtn = document.createElement('button');
+        this.deleteBtn.innerHTML = '<i class="pi pi-trash"></i>';
+        this.deleteBtn.className = 'notes-btn delete';
+        this.deleteBtn.title = 'Delete';
+        this.deleteBtn.onclick = () => this.deleteActiveNote();
+        this.deleteBtn.disabled = true;
+
+        leftButtonContainer.appendChild(this.saveBtn);
+        rightButtonContainer.appendChild(this.renameBtn);
+        rightButtonContainer.appendChild(this.deleteBtn);
+
+        buttonContainer.appendChild(leftButtonContainer);
+        buttonContainer.appendChild(rightButtonContainer);
+
+        parent.appendChild(buttonContainer);
     }
 
     createContentArea(parent) {
@@ -252,48 +302,7 @@ class NotesSidebar {
         // Add event listener to track changes
         this.textArea.addEventListener('input', () => this.onTextAreaChange());
 
-        const buttonContainer = document.createElement('div');
-        buttonContainer.className = 'notes-button-container';
-
-        const leftButtonContainer = document.createElement('div');
-        leftButtonContainer.className = 'notes-button-group';
-
-        const rightButtonContainer = document.createElement('div');
-        rightButtonContainer.className = 'notes-button-group';
-
-        this.deleteBtn = document.createElement('button');
-        this.deleteBtn.textContent = 'delete';
-        this.deleteBtn.className = 'notes-btn delete';
-        this.deleteBtn.onclick = () => this.deleteActiveNote();
-        this.deleteBtn.disabled = true;
-
-        this.renameBtn = document.createElement('button');
-        this.renameBtn.textContent = 'rename';
-        this.renameBtn.className = 'notes-btn rename';
-        this.renameBtn.onclick = () => this.renameActiveNote();
-        this.renameBtn.disabled = true;
-
-        this.saveBtn = document.createElement('button');
-        this.saveBtn.textContent = 'save';
-        this.saveBtn.className = 'notes-btn save';
-        this.saveBtn.onclick = () => this.saveActiveNote();
-        this.saveBtn.disabled = true;
-
-        const refreshBtn = document.createElement('button');
-        refreshBtn.textContent = 'refresh';
-        refreshBtn.className = 'notes-btn refresh';
-        refreshBtn.onclick = () => this.refreshNotes();
-
-        leftButtonContainer.appendChild(this.saveBtn);
-        leftButtonContainer.appendChild(this.renameBtn);
-        rightButtonContainer.appendChild(refreshBtn);
-        rightButtonContainer.appendChild(this.deleteBtn);
-
-        buttonContainer.appendChild(leftButtonContainer);
-        buttonContainer.appendChild(rightButtonContainer);
-
         this.contentArea.appendChild(this.textArea);
-        this.contentArea.appendChild(buttonContainer);
         parent.appendChild(this.contentArea);
     }
 
@@ -330,8 +339,9 @@ class NotesSidebar {
         this.notes.forEach(noteName => {
             const tab = document.createElement('button');
             const isUnsaved = this.unsavedChanges.get(noteName) || false;
-            tab.textContent = noteName + (isUnsaved ? ' *' : '');
+            tab.textContent = (isUnsaved ? '* ' : '') + noteName;
             tab.className = `note-tab ${this.activeNote === noteName ? 'active' : ''}`;
+            tab.title = noteName + (isUnsaved ? ' (unsaved)' : ''); // Full name in tooltip
             tab.onclick = () => this.selectNote(noteName);
 
             this.tabsContainer.appendChild(tab);
