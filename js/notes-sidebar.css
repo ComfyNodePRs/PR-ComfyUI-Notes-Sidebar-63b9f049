@@ -147,3 +147,15 @@
 .notes-btn.rename {
     background: #FF9800;
 }
+
+.notes-btn.append-loras {
+    background: #9C27B0;
+}
+
+.notes-btn.append-loras-tags {
+    background: #673AB7;
+}
+
+.notes-btn.append-loras-meta {
+    background: #3F51B5;
+}

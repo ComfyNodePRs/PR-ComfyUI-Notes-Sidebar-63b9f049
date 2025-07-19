@@ -1,6 +1,7 @@
 import os
 from aiohttp import web
 from server import PromptServer
+import folder_paths
 
 WEB_DIRECTORY = "./js"
 
@@ -73,6 +74,51 @@ async def delete_note(request):
         note_name = request.match_info['note_name']
         notes_manager.delete_note(note_name)
         return web.json_response({"success": True})
+    except Exception as e:
+        return web.json_response({"error": str(e)}, status=500)
+
+@PromptServer.instance.routes.get("/notes_sidebar/loras")
+async def get_loras_list(request):
+    try:
+        loras = folder_paths.get_filename_list("loras")
+        return web.json_response({"loras": loras})
+    except Exception as e:
+        return web.json_response({"error": str(e)}, status=500)
+
+@PromptServer.instance.routes.get("/notes_sidebar/loras_with_metadata")
+async def get_loras_with_metadata(request):
+    try:
+        loras = folder_paths.get_filename_list("loras")
+
+        loras_with_metadata = []
+        for lora in loras:
+            # Get the full path to the lora file
+            lora_full_path = folder_paths.get_full_path("loras", lora)
+
+            metadata = ""
+            if lora_full_path:
+                # Get the directory and base name
+                lora_dir = os.path.dirname(lora_full_path)
+                base_name = os.path.splitext(os.path.basename(lora_full_path))[0]
+                txt_file_path = os.path.join(lora_dir, f"{base_name}.txt")
+
+                if os.path.exists(txt_file_path):
+                    try:
+                        with open(txt_file_path, 'r', encoding='utf-8') as f:
+                            lines = f.read().strip().split('\n')
+                            # Join multiple lines with " | "
+                            metadata = " | ".join(line.strip() for line in lines if line.strip())
+                    except Exception as e:
+                        print(f"Error reading metadata for {lora}: {e}")
+
+            loras_with_metadata.append({
+                "name": lora,
+                "metadata": metadata
+            })
+
+            print(f"Processed Lora: {lora}, Metadata: {metadata}")
+
+        return web.json_response({"loras": loras_with_metadata})
     except Exception as e:
         return web.json_response({"error": str(e)}, status=500)
 

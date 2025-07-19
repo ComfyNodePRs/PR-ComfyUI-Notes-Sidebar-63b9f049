@@ -108,6 +108,9 @@ class NotesSidebar {
         this.saveBtn = null;
         this.renameBtn = null;
         this.deleteBtn = null;
+        this.appendLorasBtn = null;
+        this.appendLorasTagsBtn = null;
+        this.appendLorasMetaBtn = null;
         this.isInitialized = false;
         this.sidebarElement = null;
 
@@ -170,7 +173,7 @@ class NotesSidebar {
     }
 
     updateButtonState() {
-        if (!this.saveBtn || !this.renameBtn || !this.deleteBtn) return;
+        if (!this.saveBtn || !this.renameBtn || !this.deleteBtn || !this.appendLorasBtn || !this.appendLorasTagsBtn || !this.appendLorasMetaBtn) return;
 
         const hasActiveNote = !!this.activeNote;
         const hasUnsavedChanges = hasActiveNote && this.unsavedChanges.get(this.activeNote);
@@ -178,9 +181,12 @@ class NotesSidebar {
         // Save button: enabled only when there's an active note AND unsaved changes
         this.saveBtn.disabled = !hasActiveNote || !hasUnsavedChanges;
 
-        // Rename and delete buttons: enabled only when there's an active note
+        // Rename, delete, and append buttons: enabled only when there's an active note
         this.renameBtn.disabled = !hasActiveNote;
         this.deleteBtn.disabled = !hasActiveNote;
+        this.appendLorasBtn.disabled = !hasActiveNote;
+        this.appendLorasTagsBtn.disabled = !hasActiveNote;
+        this.appendLorasMetaBtn.disabled = !hasActiveNote;
     }
 
     async init() {
@@ -284,8 +290,32 @@ class NotesSidebar {
         this.deleteBtn.onclick = () => this.deleteActiveNote();
         this.deleteBtn.disabled = true;
 
+        this.appendLorasBtn = document.createElement('button');
+        this.appendLorasBtn.innerHTML = '<i class="pi pi-plus-circle"></i>';
+        this.appendLorasBtn.className = 'notes-btn append-loras';
+        this.appendLorasBtn.title = 'Append LoRAs List';
+        this.appendLorasBtn.onclick = () => this.appendLorasList();
+        this.appendLorasBtn.disabled = true;
+
+        this.appendLorasTagsBtn = document.createElement('button');
+        this.appendLorasTagsBtn.innerHTML = '<i class="pi pi-tags"></i>';
+        this.appendLorasTagsBtn.className = 'notes-btn append-loras-tags';
+        this.appendLorasTagsBtn.title = 'Append LoRAs as Tags';
+        this.appendLorasTagsBtn.onclick = () => this.appendLorasTags();
+        this.appendLorasTagsBtn.disabled = true;
+
+        this.appendLorasMetaBtn = document.createElement('button');
+        this.appendLorasMetaBtn.innerHTML = '<i class="pi pi-info-circle"></i>';
+        this.appendLorasMetaBtn.className = 'notes-btn append-loras-meta';
+        this.appendLorasMetaBtn.title = 'Append LoRAs with Metadata';
+        this.appendLorasMetaBtn.onclick = () => this.appendLorasWithMetadata();
+        this.appendLorasMetaBtn.disabled = true;
+
         leftButtonContainer.appendChild(this.saveBtn);
-        rightButtonContainer.appendChild(this.renameBtn);
+        leftButtonContainer.appendChild(this.renameBtn);
+        leftButtonContainer.appendChild(this.appendLorasBtn);
+        leftButtonContainer.appendChild(this.appendLorasTagsBtn);
+        leftButtonContainer.appendChild(this.appendLorasMetaBtn);
         rightButtonContainer.appendChild(this.deleteBtn);
 
         buttonContainer.appendChild(leftButtonContainer);
@@ -547,6 +577,125 @@ class NotesSidebar {
         // Check if content has changed from saved version
         const hasUnsavedChanges = currentContent !== savedContent;
         this.store.setUnsavedChanges(this.activeNote, hasUnsavedChanges);
+    }
+
+    async appendLorasList() {
+        try {
+            const response = await fetch('/notes_sidebar/loras');
+            const data = await response.json();
+
+            if (response.ok && data.loras) {
+                // Normalize backslashes to forward slashes
+                const normalizedLoras = data.loras.map(lora => lora.replace(/\\/g, '/'));
+                const lorasText = normalizedLoras.join('\n');
+
+                // Add newline before appending if current content doesn't end with one
+                const separator = this.textArea.value && !this.textArea.value.endsWith('\n') ? '\n' : '';
+                const textToInsert = separator + lorasText;
+
+                // Focus textarea to ensure it's active
+                this.textArea.focus();
+
+                // Move cursor to end
+                this.textArea.setSelectionRange(this.textArea.value.length, this.textArea.value.length);
+
+                // Use document.execCommand to preserve undo history
+                document.execCommand('insertText', false, textToInsert);
+
+                // Trigger change handling
+                this.onTextAreaChange();
+            } else {
+                console.error('Error fetching LoRAs:', data.error || 'Unknown error');
+                alert('Failed to fetch LoRAs list');
+            }
+        } catch (error) {
+            console.error('Error appending LoRAs:', error);
+            alert('Failed to append LoRAs list');
+        }
+    }
+
+    async appendLorasTags() {
+        try {
+            const response = await fetch('/notes_sidebar/loras');
+            const data = await response.json();
+
+            if (response.ok && data.loras) {
+                // Format each LoRA as <lora:name:1.0>, stripping .safetensors extension and normalizing slashes
+                const lorasTags = data.loras.map(lora => {
+                    const nameWithoutExt = lora.replace(/\.safetensors$/i, '');
+                    const normalizedPath = nameWithoutExt.replace(/\\/g, '/');
+                    return `<lora:${normalizedPath}>`;
+                });
+                const lorasText = lorasTags.join('\n');
+
+                // Add newline before appending if current content doesn't end with one
+                const separator = this.textArea.value && !this.textArea.value.endsWith('\n') ? '\n' : '';
+                const textToInsert = separator + lorasText;
+
+                // Focus textarea to ensure it's active
+                this.textArea.focus();
+
+                // Move cursor to end
+                this.textArea.setSelectionRange(this.textArea.value.length, this.textArea.value.length);
+
+                // Use document.execCommand to preserve undo history
+                document.execCommand('insertText', false, textToInsert);
+
+                // Trigger change handling
+                this.onTextAreaChange();
+            } else {
+                console.error('Error fetching LoRAs:', data.error || 'Unknown error');
+                alert('Failed to fetch LoRAs list');
+            }
+        } catch (error) {
+            console.error('Error appending LoRAs tags:', error);
+            alert('Failed to append LoRAs tags');
+        }
+    }
+
+    async appendLorasWithMetadata() {
+        try {
+            const response = await fetch('/notes_sidebar/loras_with_metadata');
+            const data = await response.json();
+
+            if (response.ok && data.loras) {
+                // Format each LoRA with metadata as <lora:name:1.0>, metadata
+                const lorasWithMeta = data.loras.map(lora => {
+                    const nameWithoutExt = lora.name.replace(/\.safetensors$/i, '');
+                    const normalizedPath = nameWithoutExt.replace(/\\/g, '/');
+                    const baseTag = `<lora:${normalizedPath}>`;
+
+                    if (lora.metadata) {
+                        return `${baseTag}, ${lora.metadata}`;
+                    } else {
+                        return baseTag;
+                    }
+                });
+                const lorasText = lorasWithMeta.join('\n');
+
+                // Add newline before appending if current content doesn't end with one
+                const separator = this.textArea.value && !this.textArea.value.endsWith('\n') ? '\n' : '';
+                const textToInsert = separator + lorasText;
+
+                // Focus textarea to ensure it's active
+                this.textArea.focus();
+
+                // Move cursor to end
+                this.textArea.setSelectionRange(this.textArea.value.length, this.textArea.value.length);
+
+                // Use document.execCommand to preserve undo history
+                document.execCommand('insertText', false, textToInsert);
+
+                // Trigger change handling
+                this.onTextAreaChange();
+            } else {
+                console.error('Error fetching LoRAs with metadata:', data.error || 'Unknown error');
+                alert('Failed to fetch LoRAs with metadata');
+            }
+        } catch (error) {
+            console.error('Error appending LoRAs with metadata:', error);
+            alert('Failed to append LoRAs with metadata');
+        }
     }
 }
 
