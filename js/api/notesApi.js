@@ -69,7 +69,7 @@ export class NotesApi {
         }
     }
 
-    static async getLorasList() {
+    static async getLoras() {
         try {
             const response = await fetch('/notes_sidebar/loras');
             const data = await response.json();

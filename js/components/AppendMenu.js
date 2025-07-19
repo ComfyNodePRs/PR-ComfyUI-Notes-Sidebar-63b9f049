@@ -111,7 +111,7 @@ export class AppendMenu {
     }
 
     async formatLorasRaw() {
-        const loras = await NotesApi.getLorasList();
+        const loras = await NotesApi.getLoras();
 
         // Normalize backslashes to forward slashes
         const normalizedLoras = loras.map(lora => lora.replace(/\\/g, '/'));
@@ -119,7 +119,7 @@ export class AppendMenu {
     }
 
     async formatLorasTags() {
-        const loras = await NotesApi.getLorasList();
+        const loras = await NotesApi.getLoras();
 
         // Format each LoRA as <lora:name>, stripping .safetensors extension and normalizing slashes
         const lorasTags = loras.map(lora => {
