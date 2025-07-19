@@ -111,12 +111,7 @@ async def get_loras_with_metadata(request):
                     except Exception as e:
                         print(f"Error reading metadata for {lora}: {e}")
 
-            loras_with_metadata.append({
-                "name": lora,
-                "metadata": metadata
-            })
-
-            print(f"Processed Lora: {lora}, Metadata: {metadata}")
+            loras_with_metadata.append({ "name": lora, "metadata": metadata })
 
         return web.json_response({"loras": loras_with_metadata})
     except Exception as e:
