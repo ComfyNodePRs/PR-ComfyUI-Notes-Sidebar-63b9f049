@@ -427,10 +427,19 @@ class NotesSidebar {
     }
 
     async renameActiveNote() {
-        const newName = prompt('Enter new note name:', this.activeNote);
+        let newName = prompt('Enter new note name:', this.activeNote);
+        if (!newName) return;
+
+        // Trim spaces
+        newName = newName.trim();
         if (!newName || newName === this.activeNote) return;
 
         try {
+            if (!isValidFilename(newName)) {
+                alert('Invalid filename! Please avoid special characters like / \\ : * ? " < > |');
+                return;
+            }
+
             // Check if new name already exists
             if (this.notes.includes(newName)) {
                 alert('A note with this name already exists!');
@@ -471,10 +480,19 @@ class NotesSidebar {
     async createNewNote() {
         let noteName;
 
-        // Keep asking for a name until user cancels or enters a unique name
+        // Keep asking for a name until user cancels or enters a valid unique name
         while (true) {
             noteName = prompt('Enter note name:');
             if (!noteName) return; // User cancelled
+
+            // Trim spaces
+            noteName = noteName.trim();
+
+            // Validate filename safety
+            if (!isValidFilename(noteName)) {
+                alert('Invalid filename! Please avoid special characters like / \\ : * ? " < > |');
+                continue; // Ask again
+            }
 
             // Check if note name already exists
             if (this.notes.includes(noteName)) {
@@ -526,6 +544,17 @@ class NotesSidebar {
         const hasUnsavedChanges = currentContent !== savedContent;
         this.store.setUnsavedChanges(this.activeNote, hasUnsavedChanges);
     }
+}
+
+// Helper function to validate filename safety
+function isValidFilename(filename) {
+    if (!filename || filename.trim() === '') return false;
+
+    // Check for unsafe characters: / \\ : * ? " < > |
+    const unsafeChars = /[/\\:*?"<>|]/;
+    if (unsafeChars.test(filename)) return false;
+
+    return true;
 }
 
 const notesSidebar = new NotesSidebar();
