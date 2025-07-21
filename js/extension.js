@@ -260,6 +260,9 @@ class NotesSidebar {
         // Add event listener to track changes
         this.textArea.addEventListener('input', () => this.onTextAreaChange());
 
+        // Add keydown event listener for Ctrl+S shortcut
+        this.textArea.addEventListener('keydown', (e) => this.onTextAreaKeyDown(e));
+
         // Initialize AppendMenu with textarea reference and change handler
         this.appendMenu = new AppendMenu(this.textArea, () => this.onTextAreaChange());
 
@@ -489,6 +492,32 @@ class NotesSidebar {
         }
     }
 
+    onTextAreaKeyDown(event) {
+        // Handle Ctrl+S shortcut for saving notes
+        if (event.ctrlKey && event.key === 's') {
+            const saveShortcutSetting = app.extensionManager.setting.get('Notes Sidebar.Save Shortcut') || 'note_only';
+
+            if (saveShortcutSetting === 'none') {
+                // No shortcut behavior - let ComfyUI handle it normally
+                return;
+            }
+
+            if (saveShortcutSetting === 'note_only') {
+                // Prevent ComfyUI from seeing the event
+                event.preventDefault();
+                event.stopPropagation();
+            } else if (saveShortcutSetting === 'both') {
+                // Only prevent browser default, let ComfyUI handle it too
+                event.preventDefault();
+            }
+
+            // Save note if there's an active note and unsaved changes
+            if (this.activeNote && this.unsavedChanges.get(this.activeNote)) {
+                this.saveActiveNote();
+            }
+        }
+    }
+
     onSearchChange() {
         const searchText = this.searchInput.value.trim();
 
@@ -577,6 +606,19 @@ const notesSidebar = new NotesSidebar();
 
 app.registerExtension({
     name: "comfyui.notes.sidebar",
+    settings: [
+        {
+            id: "Notes Sidebar.Save Shortcut",
+            name: "Notes Save Shortcut",
+            type: "combo",
+            options: [
+                { value: "none", text: "None (click save button)" },
+                { value: "note_only", text: "Ctrl+S (note only, when focused)" },
+                { value: "both", text: "Ctrl+S (note + workflow)" }
+            ],
+            defaultValue: "note_only"
+        }
+    ],
     async setup() {
         await notesSidebar.init();
 
