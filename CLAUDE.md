@@ -66,10 +66,21 @@ The extension exposes these REST endpoints:
 - Content persistence across sidebar open/close cycles
 - Real-time tab rendering on note operations
 - Button layout: Save/Rename/LoRA submenu on left, Refresh/Delete on right
+- **Search Functionality**: Live search through note content with highlighted results and line navigation
 - **Unsaved Changes Tracking**: Visual indicators (*) for modified notes
 - **Content Preservation**: Tab switching preserves unsaved content
 - **Change Detection**: Automatic tracking of modifications vs saved state
 - **Append Integration**: Submenu with three formatting options for appending LoRA lists (extensible for other content types)
+
+### Search Functionality
+- **Search Input**: Located below button container with "Search lines..." placeholder
+- **Live Search**: Results update as you type, case-insensitive matching
+- **Split View**: Original textarea remains fully editable while search results appear below
+- **Result Navigation**: Click any search result to jump to that line in the main editor
+- **Highlighting**: Matching text highlighted with yellow background in search results
+- **Clear Button**: PrimeVue `pi-times-circle` icon for quick search clearing
+- **Auto-Update**: Search results refresh when switching between notes
+- **HTML Safety**: Proper escaping prevents HTML injection in search results
 
 ### Unsaved Changes Behavior
 - Notes with modifications show asterisk (*) in tab name
@@ -99,8 +110,9 @@ No automated tests defined. Manual testing workflow:
 2. Verify sidebar tab appears with "Notes" label and book icon
 3. Test CRUD operations: create, edit, save, rename, delete notes
 4. Verify tab switching and content persistence
-5. Test LoRA integration: verify submenu appears on click with three format options
-6. Verify unsaved changes tracking with asterisk (*) indicators
+5. Test search functionality: enter search terms, verify results highlighting and line navigation
+6. Test LoRA integration: verify submenu appears on click with three format options
+7. Verify unsaved changes tracking with asterisk (*) indicators
 
 ### Development Workflow
 1. Modify Python code in `__init__.py` for backend changes
@@ -115,17 +127,18 @@ No automated tests defined. Manual testing workflow:
 - **UI state changes**: Modify `NotesStore` class in `js/stores/NotesStore.js`
 - **Append functionality changes**: Update `js/components/AppendMenu.js` and related backend endpoints
 - **Adding new components**: Create new files in `js/components/` and import them in `extension.js`
+- **Search functionality changes**: Modify `onSearchChange()` and related methods in `extension.js`
 - **API changes**: Update `js/api/notesApi.js` static methods and error handling
 
 ### File Structure
 - `notes/` - Storage directory for markdown notes (auto-created)
 - `js/` - Frontend assets loaded by ComfyUI
-  - `extension.js` - Main extension entry point (~450 lines)
+  - `extension.js` - Main extension entry point (~580 lines, includes search functionality)
   - `stores/NotesStore.js` - State management (~80 lines)  
   - `components/AppendMenu.js` - Append functionality (~170 lines)
   - `api/notesApi.js` - API service layer (~90 lines)
   - `utils/validation.js` - Validation utilities (~10 lines)
-  - `notes-sidebar.css` - UI styling
+  - `notes-sidebar.css` - UI styling (includes search component styles)
 - `__init__.py` - Main extension code
 - `pyproject.toml` - Project metadata
 

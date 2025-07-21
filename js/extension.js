@@ -20,6 +20,8 @@ class NotesSidebar {
         this.renameBtn = null;
         this.deleteBtn = null;
         this.appendMenu = null;
+        this.searchInput = null;
+        this.searchResults = null;
         this.isInitialized = false;
         this.sidebarElement = null;
 
@@ -46,6 +48,11 @@ class NotesSidebar {
         // Update button states if active note or unsaved changes changed
         if (updates.activeNote || updates.unsavedChanges) {
             this.updateButtonState();
+        }
+
+        // Update search results if active note changed and search is active
+        if (updates.activeNote && this.searchInput && this.searchInput.value.trim()) {
+            this.onSearchChange();
         }
     }
 
@@ -123,6 +130,7 @@ class NotesSidebar {
 
         this.createTabsContainer(this.sidebarElement);
         this.createNoteButtonContainer(this.sidebarElement);
+        this.createSearchContainer(this.sidebarElement);
         this.createContentArea(this.sidebarElement);
 
         el.appendChild(this.sidebarElement);
@@ -206,6 +214,36 @@ class NotesSidebar {
         buttonContainer.appendChild(rightButtonContainer);
 
         parent.appendChild(buttonContainer);
+    }
+
+    createSearchContainer(parent) {
+        const searchContainer = document.createElement('div');
+        searchContainer.className = 'notes-search-container';
+
+        const inputWrapper = document.createElement('div');
+        inputWrapper.className = 'notes-search-input-wrapper';
+
+        this.searchInput = document.createElement('input');
+        this.searchInput.type = 'text';
+        this.searchInput.className = 'notes-search-input';
+        this.searchInput.placeholder = 'Search lines...';
+        this.searchInput.addEventListener('input', () => this.onSearchChange());
+
+        const clearButton = document.createElement('button');
+        clearButton.className = 'notes-search-clear';
+        clearButton.innerHTML = '<i class="pi pi-times-circle"></i>';
+        clearButton.title = 'Clear search';
+        clearButton.addEventListener('click', () => this.clearSearch());
+
+        this.searchResults = document.createElement('div');
+        this.searchResults.className = 'notes-search-results';
+        this.searchResults.style.display = 'none';
+
+        inputWrapper.appendChild(this.searchInput);
+        inputWrapper.appendChild(clearButton);
+        searchContainer.appendChild(inputWrapper);
+        searchContainer.appendChild(this.searchResults);
+        parent.appendChild(searchContainer);
     }
 
     createContentArea(parent) {
@@ -444,6 +482,92 @@ class NotesSidebar {
         // Check if content has changed from saved version
         const hasUnsavedChanges = currentContent !== savedContent;
         this.store.setUnsavedChanges(this.activeNote, hasUnsavedChanges);
+
+        // Update search results if search is active
+        if (this.searchInput && this.searchInput.value.trim()) {
+            this.onSearchChange();
+        }
+    }
+
+    onSearchChange() {
+        const searchText = this.searchInput.value.trim();
+
+        if (!searchText) {
+            // Hide search results when search is empty
+            this.searchResults.style.display = 'none';
+            return;
+        }
+
+        if (!this.activeNote || !this.textArea.value) {
+            // No active note or content to search
+            this.searchResults.style.display = 'none';
+            return;
+        }
+
+        const content = this.textArea.value;
+        const lines = content.split('\n');
+        const matchingLines = [];
+
+        lines.forEach((line, index) => {
+            if (line.toLowerCase().includes(searchText.toLowerCase())) {
+                matchingLines.push({
+                    lineNumber: index + 1,
+                    content: line
+                });
+            }
+        });
+
+        if (matchingLines.length === 0) {
+            this.searchResults.innerHTML = '<div class="notes-search-no-results">No matching lines found</div>';
+        } else {
+            this.searchResults.innerHTML = matchingLines.map(line =>
+                `<div class="notes-search-result" onclick="this.parentNode.parentNode.parentNode.querySelector('.notes-textarea').focus(); this.parentNode.parentNode.parentNode.querySelector('.notes-textarea').setSelectionRange(${this.getLineStartPosition(content, line.lineNumber - 1)}, ${this.getLineEndPosition(content, line.lineNumber - 1)});">
+                    <span class="notes-search-line-number">${line.lineNumber}:</span>
+                    <span class="notes-search-line-content">${this.highlightMatch(this.escapeHtml(line.content), searchText)}</span>
+                </div>`
+            ).join('');
+        }
+
+        this.searchResults.style.display = 'block';
+    }
+
+    clearSearch() {
+        this.searchInput.value = '';
+        this.searchResults.style.display = 'none';
+        this.searchInput.focus();
+    }
+
+    getLineStartPosition(content, lineIndex) {
+        const lines = content.split('\n');
+        let position = 0;
+        for (let i = 0; i < lineIndex; i++) {
+            position += lines[i].length + 1; // +1 for newline character
+        }
+        return position;
+    }
+
+    getLineEndPosition(content, lineIndex) {
+        const lines = content.split('\n');
+        let position = 0;
+        for (let i = 0; i <= lineIndex; i++) {
+            position += lines[i].length;
+            if (i < lineIndex) position += 1; // +1 for newline character
+        }
+        return position;
+    }
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    highlightMatch(text, filterText) {
+        const escapedFilter = filterText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escapedFilter, 'gi');
+        return text.replace(regex, function(match) {
+            return `<mark>${match}</mark>`;
+        });
     }
 
 }
