@@ -17,7 +17,7 @@ export class AppendMenu {
 
         this.button = document.createElement('button');
         this.button.innerHTML = '<i class="pi pi-plus-circle"></i>';
-        this.button.className = 'notes-btn append-loras';
+        this.button.className = 'notes-btn';
         this.button.title = 'Append';
         this.button.onclick = () => this.toggleMenu();
         this.button.disabled = this.isDisabled;

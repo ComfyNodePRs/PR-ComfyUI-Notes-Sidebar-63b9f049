@@ -129,7 +129,7 @@ class NotesSidebar {
         this.sidebarElement.className = 'notes-sidebar';
 
         this.createTabsContainer(this.sidebarElement);
-        this.createNoteButtonContainer(this.sidebarElement);
+        this.createMenuContainer(this.sidebarElement);
         this.createSearchContainer(this.sidebarElement);
         this.createContentArea(this.sidebarElement);
 
@@ -174,7 +174,7 @@ class NotesSidebar {
         parent.appendChild(tabsWrapper);
     }
 
-    createNoteButtonContainer(parent) {
+    createMenuContainer(parent) {
         const buttonContainer = document.createElement('div');
         buttonContainer.className = 'notes-button-container';
 

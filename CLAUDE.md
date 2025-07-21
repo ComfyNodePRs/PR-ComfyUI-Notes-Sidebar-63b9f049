@@ -12,7 +12,7 @@ This is a ComfyUI extension that adds a server-side notes sidebar for managing m
 - **Main Module**: `__init__.py` - Core extension entry point
 - **NotesManager Class**: Handles all note operations (CRUD) with file system storage
 - **API Endpoints**: RESTful endpoints using aiohttp web framework integrated with ComfyUI's PromptServer
-- **File Storage**: Notes stored as `.md` files in the `notes/` directory
+- **File Storage**: Notes stored as `.md` files in ComfyUI's user directory under `default/comfyui-notes-sidebar/notes/` (fallback to extension's `notes/` directory)
 
 ### Frontend (JavaScript)
 - **Extension Module**: `js/extension.js` - Main ComfyUI extension integration and UI orchestration
@@ -131,7 +131,7 @@ No automated tests defined. Manual testing workflow:
 - **API changes**: Update `js/api/notesApi.js` static methods and error handling
 
 ### File Structure
-- `notes/` - Storage directory for markdown notes (auto-created)
+- `notes/` - Storage directory for markdown notes (auto-created, actual location determined by ComfyUI user directory)
 - `js/` - Frontend assets loaded by ComfyUI
   - `extension.js` - Main extension entry point (~580 lines, includes search functionality)
   - `stores/NotesStore.js` - State management (~80 lines)  
