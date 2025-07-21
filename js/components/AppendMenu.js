@@ -30,17 +30,17 @@ export class AppendMenu {
         // Create submenu items
         const rawOption = document.createElement('div');
         rawOption.className = 'notes-submenu-item';
-        rawOption.textContent = 'Append raw LoRA filenames list';
+        rawOption.textContent = 'Append list of LoRA filenames';
         rawOption.onclick = () => this.selectOption('raw');
 
         const tagOption = document.createElement('div');
         tagOption.className = 'notes-submenu-item';
-        tagOption.textContent = "Append LoRAs in '<lora:name>' format";
+        tagOption.textContent = "Append list of LoRAs in '<lora:name>' format";
         tagOption.onclick = () => this.selectOption('tag');
 
         const metaOption = document.createElement('div');
         metaOption.className = 'notes-submenu-item';
-        metaOption.textContent = "Append LoRAs in '<lora:name>, metadata' format";
+        metaOption.textContent = "Append list of LoRAs in '<lora:name>, metadata' format";
         metaOption.onclick = () => this.selectOption('meta');
 
         this.submenu.appendChild(rawOption);
