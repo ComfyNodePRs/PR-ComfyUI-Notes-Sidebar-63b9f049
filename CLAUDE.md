@@ -65,12 +65,13 @@ The extension exposes these REST endpoints:
 - Active note tracking with tab highlighting
 - Content persistence across sidebar open/close cycles
 - Real-time tab rendering on note operations
-- Button layout: Save/Rename/LoRA submenu on left, Refresh/Delete on right
+- Button layout: Save/Rename/LoRA submenu on left, Delete on right, Zoom in/out and Refresh in tabs area
 - **Search Functionality**: Live search through note content with highlighted results and line navigation
 - **Unsaved Changes Tracking**: Visual indicators (*) for modified notes
 - **Content Preservation**: Tab switching preserves unsaved content
 - **Change Detection**: Automatic tracking of modifications vs saved state
 - **Append Integration**: Submenu with three formatting options for appending LoRA lists (extensible for other content types)
+- **Font Size Control**: Zoom in/out buttons with persistent settings storage (8-24px range)
 
 ### Search Functionality
 - **Search Input**: Located below button container with "Search lines..." placeholder

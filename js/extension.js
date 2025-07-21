@@ -24,6 +24,8 @@ class NotesSidebar {
         this.searchResults = null;
         this.isInitialized = false;
         this.sidebarElement = null;
+        this.currentFontSize = app.extensionManager.setting.get('Notes Sidebar.Font Size') || 14;
+        this.leftButtonContainer = null;
 
         // Listen to state changes
         this.store.addEventListener('stateChanged', (event) => {
@@ -162,15 +164,41 @@ class NotesSidebar {
 
         this.tabsContainer.appendChild(newTabBtn);
 
-        // Right side: refresh button
+        // Right side: zoom controls and refresh button
+        const rightControls = document.createElement('div');
+        rightControls.style.display = 'flex';
+        rightControls.style.gap = '10px';
+
+        // Zoom button group
+        const zoomButtonGroup = document.createElement('div');
+        zoomButtonGroup.className = 'notes-button-group';
+
+        const zoomOutBtn = document.createElement('button');
+        zoomOutBtn.innerHTML = '<i class="pi pi-search-minus"></i>';
+        zoomOutBtn.className = 'notes-btn';
+        zoomOutBtn.title = 'Zoom Out';
+        zoomOutBtn.onclick = () => this.zoomOut();
+
+        const zoomInBtn = document.createElement('button');
+        zoomInBtn.innerHTML = '<i class="pi pi-search-plus"></i>';
+        zoomInBtn.className = 'notes-btn';
+        zoomInBtn.title = 'Zoom In';
+        zoomInBtn.onclick = () => this.zoomIn();
+
+        zoomButtonGroup.appendChild(zoomOutBtn);
+        zoomButtonGroup.appendChild(zoomInBtn);
+
         const refreshBtn = document.createElement('button');
         refreshBtn.innerHTML = '<i class="pi pi-refresh"></i>';
         refreshBtn.className = 'notes-btn refresh';
         refreshBtn.title = 'Refresh';
         refreshBtn.onclick = () => this.refreshNotes();
 
+        rightControls.appendChild(zoomButtonGroup);
+        rightControls.appendChild(refreshBtn);
+
         tabsWrapper.appendChild(this.tabsContainer);
-        tabsWrapper.appendChild(refreshBtn);
+        tabsWrapper.appendChild(rightControls);
         parent.appendChild(tabsWrapper);
     }
 
@@ -178,8 +206,8 @@ class NotesSidebar {
         const buttonContainer = document.createElement('div');
         buttonContainer.className = 'notes-button-container';
 
-        const leftButtonContainer = document.createElement('div');
-        leftButtonContainer.className = 'notes-button-group';
+        this.leftButtonContainer = document.createElement('div');
+        this.leftButtonContainer.className = 'notes-button-group';
 
         const rightButtonContainer = document.createElement('div');
         rightButtonContainer.className = 'notes-button-group';
@@ -205,12 +233,12 @@ class NotesSidebar {
         this.deleteBtn.onclick = () => this.deleteActiveNote();
         this.deleteBtn.disabled = true;
 
-        leftButtonContainer.appendChild(this.saveBtn);
-        leftButtonContainer.appendChild(this.renameBtn);
+        this.leftButtonContainer.appendChild(this.saveBtn);
+        this.leftButtonContainer.appendChild(this.renameBtn);
         // Append menu will be added later after textarea is created
         rightButtonContainer.appendChild(this.deleteBtn);
 
-        buttonContainer.appendChild(leftButtonContainer);
+        buttonContainer.appendChild(this.leftButtonContainer);
         buttonContainer.appendChild(rightButtonContainer);
 
         parent.appendChild(buttonContainer);
@@ -254,6 +282,9 @@ class NotesSidebar {
         this.textArea.className = 'notes-textarea';
         this.textArea.placeholder = 'Select a note to start editing...';
 
+        // Apply saved font size
+        this.updateFontSize();
+
         // Initialize as disabled (will be enabled reactively if there's an active note)
         this.textArea.disabled = true;
 
@@ -267,9 +298,8 @@ class NotesSidebar {
         this.appendMenu = new AppendMenu(this.textArea, () => this.onTextAreaChange());
 
         // Add append menu to the left button container
-        const leftButtonContainer = this.sidebarElement.querySelector('.notes-button-group');
-        if (leftButtonContainer) {
-            leftButtonContainer.appendChild(this.appendMenu.createMenuElements());
+        if (this.leftButtonContainer) {
+            this.leftButtonContainer.appendChild(this.appendMenu.createMenuElements());
         }
 
         this.contentArea.appendChild(this.textArea);
@@ -599,6 +629,28 @@ class NotesSidebar {
         });
     }
 
+    zoomIn() {
+        if (this.currentFontSize < 24) { // Max font size
+            this.currentFontSize += 1;
+            this.updateFontSize();
+        }
+    }
+
+    zoomOut() {
+        if (this.currentFontSize > 8) { // Min font size
+            this.currentFontSize -= 1;
+            this.updateFontSize();
+        }
+    }
+
+    updateFontSize() {
+        if (this.textArea) {
+            this.textArea.style.fontSize = `${this.currentFontSize}px`;
+        }
+        // Save to settings
+        app.extensionManager.setting.set('Notes Sidebar.Font Size', this.currentFontSize);
+    }
+
 }
 
 
@@ -617,6 +669,17 @@ app.registerExtension({
                 { value: "both", text: "Ctrl+S (note + workflow)" }
             ],
             defaultValue: "note_only"
+        },
+        {
+            id: "Notes Sidebar.Font Size",
+            name: "Notes Font Size",
+            type: "slider",
+            attrs: {
+                min: 8,
+                max: 24,
+                step: 1
+            },
+            defaultValue: 14
         }
     ],
     async setup() {
