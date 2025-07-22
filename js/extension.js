@@ -156,20 +156,22 @@ class NotesSidebar {
         this.tabsContainer = document.createElement('div');
         this.tabsContainer.className = 'notes-tabs-container';
 
+        const newNoteButtonGroup = document.createElement('div');
+        newNoteButtonGroup.className = 'notes-button-group';
+
         const newTabBtn = document.createElement('button');
         newTabBtn.innerHTML = '<i class="pi pi-plus"></i>';
         newTabBtn.title = 'New Note';
         newTabBtn.className = 'notes-new-tab-btn';
         newTabBtn.onclick = () => this.createNewNote();
 
-        this.tabsContainer.appendChild(newTabBtn);
+        newNoteButtonGroup.appendChild(newTabBtn);
+        this.tabsContainer.appendChild(newNoteButtonGroup);
 
-        // Right side: zoom controls and refresh button
         const rightControls = document.createElement('div');
         rightControls.style.display = 'flex';
         rightControls.style.gap = '10px';
 
-        // Zoom button group
         const zoomButtonGroup = document.createElement('div');
         zoomButtonGroup.className = 'notes-button-group';
 
@@ -188,14 +190,19 @@ class NotesSidebar {
         zoomButtonGroup.appendChild(zoomOutBtn);
         zoomButtonGroup.appendChild(zoomInBtn);
 
+        const refreshButtonGroup = document.createElement('div');
+        refreshButtonGroup.className = 'notes-button-group';
+
         const refreshBtn = document.createElement('button');
         refreshBtn.innerHTML = '<i class="pi pi-refresh"></i>';
         refreshBtn.className = 'notes-btn refresh';
         refreshBtn.title = 'Refresh';
         refreshBtn.onclick = () => this.refreshNotes();
 
+        refreshButtonGroup.appendChild(refreshBtn);
+
         rightControls.appendChild(zoomButtonGroup);
-        rightControls.appendChild(refreshBtn);
+        rightControls.appendChild(refreshButtonGroup);
 
         tabsWrapper.appendChild(this.tabsContainer);
         tabsWrapper.appendChild(rightControls);
