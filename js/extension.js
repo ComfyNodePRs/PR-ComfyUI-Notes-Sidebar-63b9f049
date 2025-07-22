@@ -694,7 +694,7 @@ app.registerExtension({
 
         app.extensionManager.registerSidebarTab({
             id: "notes",
-            icon: "pi pi-book",
+            icon: "pi pi-pen-to-square",
             title: "Notes",
             tooltip: "Notes",
             type: "custom",

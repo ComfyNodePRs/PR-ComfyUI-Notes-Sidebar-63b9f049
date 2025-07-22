@@ -1,17 +1,14 @@
 [project]
 name = "comfyui-notes-sidebar"
+description = "A ComfyUI extension that adds a notes sidebar for managing notes"
 version = "1.0.0"
-description = "A ComfyUI extension that adds a notes sidebar for managing markdown notes"
-authors = [
-    {name = "ComfyUI Notes Extension", email = "example@email.com"}
-]
-readme = "README.md"
-license = {text = "MIT"}
-requires-python = ">=3.7"
+license = { file = "LICENSE" }
+dependencies = ["aiohttp"]
 
 [project.urls]
-Repository = "https://github.com/your-username/comfyui-notes-sidebar"
+Repository = "https://github.com/alexopus/ComfyUI-Notes-Sidebar"
 
-[build-system]
-requires = ["setuptools>=45", "wheel"]
-build-backend = "setuptools.build_meta"
+[tool.comfy]
+PublisherId = "alexopus"
+DisplayName = "ComfyUI Notes Sidebar"
+Icon = ""

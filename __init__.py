@@ -3,7 +3,7 @@ from aiohttp import web
 from server import PromptServer
 import folder_paths
 
-WEB_DIRECTORY = "./js"
+WEB_DIRECTORY = "js"
 
 # Required for ComfyUI to recognize this as a valid extension
 NODE_CLASS_MAPPINGS = {}
